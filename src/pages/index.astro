@@ -3,7 +3,9 @@ import { flavors } from '@catppuccin/palette';
 import '@catppuccin/palette/css/catppuccin.css';
 import '../styles/global.css';
 import EmailButton from '../components/EmailButton.astro';
+import person from '../data/person.json';
 
+const personJsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
 const fingerprint = '585775feae0c720c21c557ec937737afb10b4764';
 const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
 ---
@@ -35,6 +37,7 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
       rel='stylesheet'
     />
     <title>saving the world. by design.</title>
+    <script is:inline type='application/ld+json' set:html={personJsonLd}></script>
     <script src='../scripts/theme.ts'></script>
   </head>
   <body>

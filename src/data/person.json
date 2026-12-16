@@ -1,0 +1,84 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://seventrees.io/#person",
+  "name": "Ralph Bolliger",
+  "givenName": "Ralph",
+  "familyName": "Bolliger",
+  "url": "https://seventrees.io/",
+  "callSign": "HB3XCO",
+  "jobTitle": "Senior Product Designer UI/UX",
+  "description": "Senior Product Designer with an interdisciplinary focus on human-computer interaction, complex digital systems, cybersecurity, technological resilience and human autonomy.",
+  "hasOccupation": {
+    "@type": "Occupation",
+    "name": "Senior Product Designer UI/UX"
+  },
+  "worksFor": [
+    {
+      "@type": "Organization",
+      "name": "ORBIS Schweiz AG"
+    },
+    {
+      "@type": "Organization",
+      "name": "MONTAG digital GmbH"
+    }
+  ],
+  "memberOf": [
+    {
+      "@type": "OrganizationRole",
+      "roleName": "Vice President",
+      "memberOf": {
+        "@type": "Organization",
+        "name": "USKA Sektion Luzern HB9LU",
+        "alternateName": "HB9LU",
+        "url": "https://hb9lu.ch/"
+      }
+    },
+    {
+      "@type": "OrganizationRole",
+      "roleName": "President",
+      "memberOf": {
+        "@type": "Organization",
+        "name": "Hobby Funker Innerschweiz",
+        "alternateName": "HB9GF",
+        "url": "https://hobbyfunker.ch/"
+      }
+    }
+  ],
+  "knowsLanguage": ["de", "en"],
+  "knowsAbout": [
+    "User Experience Design",
+    "User Interface Design",
+    "Product Design",
+    "Human-Computer Interaction",
+    "Information Architecture",
+    "Interaction Design",
+    "Design Systems",
+    "Usability",
+    "Human-Centered Design",
+    "Systems Thinking",
+    "Software Development",
+    "Cybersecurity",
+    "Ethical Hacking",
+    "Digital Privacy",
+    "Open Source Software",
+    "Artificial Intelligence",
+    "Technology Ethics",
+    "Human Autonomy",
+    "Behavioural Psychology",
+    "Philosophy",
+    "Electronics",
+    "Amateur Radio",
+    "Radio Communications",
+    "Technological Resilience"
+  ],
+  "skills": [
+    "UX Design",
+    "UI Design",
+    "Prototyping",
+    "Design Systems",
+    "Figma",
+    "Workflow Design",
+    "Information Architecture"
+  ]
+}

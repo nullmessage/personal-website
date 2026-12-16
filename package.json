@@ -1,6 +1,6 @@
 {
   "name": "personal-website",
-  "version": "6.0.0-beta.1",
+  "version": "6.0.0-beta.2",
   "description": "My very own personal website",
   "license": "MIT",
   "author": {
@@ -19,7 +19,7 @@
     "@catppuccin/palette": "^1.8.0",
     "@darkstar/prettier": "^1.0.1",
     "@lucide/astro": "^1.80.0",
-    "astro": "7.4.13"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

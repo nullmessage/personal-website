@@ -1,6 +1,9 @@
 allowBuilds:
   esbuild: true
 
+minimumReleaseAgeExclude:
+  - astro@7.5.2
+
 packageExtensions:
   '@astrojs/astro2tsx@0.1.2':
     dependencies:
