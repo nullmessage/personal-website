@@ -8,6 +8,8 @@ import person from '../data/person.json';
 
 const personJsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
 const fingerprint = '585775feae0c720c21c557ec937737afb10b4764';
+const headlineAnimation = { delay: 1000, duration: 5000 };
+const fingerprintAnimation = { delay: 2500, duration: 5000 };
 const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
 ---
 
@@ -37,7 +39,7 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
     <link rel='preconnect' href='https://fonts.googleapis.com' />
     <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
     <link
-      href='https://fonts.googleapis.com/css2?family=Geist:wght@600&family=Geist+Mono:wght@400;700&display=swap'
+      href='https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Geist:wght@100..900&display=swap'
       rel='stylesheet'
     />
     <title>saving the world. by design.</title>
@@ -51,11 +53,13 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
   <body>
     <main>
       <h1>
-        <ScrambleText text='saving the world.' />
-        <br />
-        <span class='highlight'>
-          <ScrambleText text='by design.' offset={1540} />
-        </span>
+        <ScrambleText
+          text={[
+            { text: 'saving the world.' },
+            { text: 'by design.', class: 'highlight' },
+          ]}
+          {...headlineAnimation}
+        />
       </h1>
       <div class='contact'>
         <div class='contact-button'>
@@ -75,13 +79,13 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
             <ScrambleText
               text={fingerprintGroups.slice(0, 5).join(' ')}
               hex
-              offset={500}
+              {...fingerprintAnimation}
             />
             <br />
             <ScrambleText
               text={fingerprintGroups.slice(5).join(' ')}
               hex
-              offset={1800}
+              {...fingerprintAnimation}
             />
           </code>
         </a>
@@ -100,13 +104,14 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
   }
 
   .fingerprint {
+    font-family: 'Fira Code', monospace;
     display: flex;
     flex-direction: column;
     gap: 4px;
+    font-weight: 400;
     min-width: 0;
     color: var(--muted);
     text-decoration: none;
-    font-family: 'Geist Mono', monospace;
     font-size: 1rem;
     line-height: 1.5;
   }

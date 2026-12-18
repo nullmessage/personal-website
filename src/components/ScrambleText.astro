@@ -1,30 +1,39 @@
 ---
 interface Props {
-  text: string;
+  text: string | { text: string; class?: string }[];
   hex?: boolean;
-  offset?: number;
+  delay?: number;
+  duration?: number;
 }
 
-const { text, hex = false, offset = 0 } = Astro.props;
+const { text, hex = false, delay = 0, duration = 2000 } = Astro.props;
+const lines = typeof text === 'string' ? [{ text }] : text;
 ---
-<span class="scramble" data-hex={hex ? 'true' : undefined} data-offset={offset}>{text.split(/(\s+)/).map(part =>
-  part.trim() ? <span class="word">{Array.from(part, char => <span class="letter">{char}</span>)}</span> : <span class="letter">{part}</span>
+<span class="scramble" data-hex={hex ? 'true' : undefined} data-delay={delay} data-duration={duration}>{lines.map((line, index) =>
+  <Fragment>
+    {index > 0 && <br />}
+    <span class={line.class}>{line.text.split(/(\s+)/).map(part =>
+      part.trim() ? <span class="word">{Array.from(part, char => <span class="letter"><span class="original">{char}</span><span class="glyph" aria-hidden="true"></span></span>)}</span> : part
+    )}</span>
+  </Fragment>
 )}</span>
 
 <style>
   .word { white-space: nowrap; }
   @media (prefers-reduced-motion: no-preference) {
-    .letter[data-glyph] {
-      -webkit-text-fill-color: transparent;
+    .letter:has(> .glyph[data-glyph]) > .original {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
-    .letter[data-glyph]::before {
-      content: attr(data-glyph) / '';
-      display: inline-block;
-      width: 0;
-      vertical-align: baseline;
-      -webkit-text-fill-color: currentColor;
+    .glyph {
       pointer-events: none;
       user-select: none;
+    }
+    .glyph[data-glyph]::before {
+      content: attr(data-glyph) / '';
     }
   }
 </style>
@@ -32,43 +41,61 @@ const { text, hex = false, offset = 0 } = Astro.props;
 <script>
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   if (!motion.matches) {
-    const letters = Array.from(document.querySelectorAll<HTMLElement>('.scramble')).flatMap(line => {
-      const hex = line.dataset.hex === 'true';
-      const alphabet = hex ? '0123456789ABCDEF' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
-      return Array.from(line.querySelectorAll<HTMLElement>('.letter'), (letter, index) => ({
-        letter, alphabet,
-        settle: Number(line.dataset.offset) + 700 + index * (hex ? 65 : 110),
-      }));
+    const animations = Array.from(document.querySelectorAll<HTMLElement>('.scramble')).flatMap(line => {
+      const alphabet = line.dataset.hex === 'true'
+        ? '0123456789ABCDEF'
+        : 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+      const delay = Math.max(0, Number(line.dataset.delay));
+      const duration = Math.max(0, Number(line.dataset.duration));
+      if (!Number.isFinite(delay) || !Number.isFinite(duration) || duration === 0) return [];
+
+      const characters = Array.from(line.querySelectorAll<HTMLElement>('.glyph'));
+      for (let index = characters.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [characters[index], characters[other]] = [characters[other], characters[index]];
+      }
+
+      for (const letter of characters) {
+        letter.dataset.glyph = alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+
+      return [{ alphabet, delay, duration, characters, lastTick: 0 }];
     });
 
-    // Shuffle reveal times across both lines of each text.
-    for (const alphabet of new Set(letters.map(entry => entry.alphabet))) {
-      const group = letters.filter(entry => entry.alphabet === alphabet);
-      for (let index = group.length - 1; index > 0; index--) {
-        const other = Math.floor(Math.random() * (index + 1));
-        const current = group[index];
-        const swap = group[other];
-        [current.settle, swap.settle] = [swap.settle, current.settle];
-      }
-    }
-
     const start = performance.now();
-    let lastTick = -1;
     function reveal(now: number) {
       const elapsed = now - start;
-      const tick = Math.floor(elapsed / 100);
       let pending = false;
-      for (const { letter, alphabet, settle } of letters) {
-        if (motion.matches || elapsed >= settle) {
-          delete letter.dataset.glyph;
-        } else {
-          pending = true;
-          if (tick !== lastTick) {
-            letter.dataset.glyph = alphabet[Math.floor(Math.random() * alphabet.length)];
+      for (const animation of animations) {
+        const { alphabet, delay, duration, characters } = animation;
+        const progress = motion.matches ? 1 : Math.min(1, Math.max(0, (elapsed - delay) / duration));
+        const easedProgress = (1 - Math.cos(Math.PI * progress)) / 2;
+        const tick = Math.floor(easedProgress * duration / 100);
+        const revealed = Math.floor(easedProgress * characters.length);
+        const remaining = characters.length - revealed;
+
+        for (const [index, letter] of characters.entries()) {
+          if (index < revealed) {
+            delete letter.dataset.glyph;
           }
         }
+
+        if (remaining > 0) {
+          pending = true;
+          if (tick !== animation.lastTick) {
+            const activity = Math.sin(Math.PI * progress) ** 2;
+            const changeCount = Math.max(1, Math.round(remaining * activity));
+            const first = Math.floor(Math.random() * remaining);
+            for (let offset = 0; offset < changeCount; offset++) {
+              const letter = characters[revealed + (first + offset) % remaining];
+              const current = alphabet.indexOf(letter.dataset.glyph ?? '');
+              const step = 1 + Math.floor(Math.random() * (alphabet.length - 1));
+              letter.dataset.glyph = alphabet[(current + step) % alphabet.length];
+            }
+          }
+        }
+        animation.lastTick = tick;
       }
-      lastTick = tick;
       if (pending) requestAnimationFrame(reveal);
     }
     reveal(start);

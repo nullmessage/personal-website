@@ -11,7 +11,7 @@ html {
   color-scheme: light dark;
   background: var(--background);
   color: var(--text);
-  font-family: 'Geist Mono', monospace;
+  font-family: 'Geist', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
