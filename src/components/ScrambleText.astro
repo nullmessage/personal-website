@@ -1,0 +1,76 @@
+---
+interface Props {
+  text: string;
+  hex?: boolean;
+  offset?: number;
+}
+
+const { text, hex = false, offset = 0 } = Astro.props;
+---
+<span class="scramble" data-hex={hex ? 'true' : undefined} data-offset={offset}>{text.split(/(\s+)/).map(part =>
+  part.trim() ? <span class="word">{Array.from(part, char => <span class="letter">{char}</span>)}</span> : <span class="letter">{part}</span>
+)}</span>
+
+<style>
+  .word { white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .letter[data-glyph] {
+      -webkit-text-fill-color: transparent;
+    }
+    .letter[data-glyph]::before {
+      content: attr(data-glyph) / '';
+      display: inline-block;
+      width: 0;
+      vertical-align: baseline;
+      -webkit-text-fill-color: currentColor;
+      pointer-events: none;
+      user-select: none;
+    }
+  }
+</style>
+
+<script>
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!motion.matches) {
+    const letters = Array.from(document.querySelectorAll<HTMLElement>('.scramble')).flatMap(line => {
+      const hex = line.dataset.hex === 'true';
+      const alphabet = hex ? '0123456789ABCDEF' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+      return Array.from(line.querySelectorAll<HTMLElement>('.letter'), (letter, index) => ({
+        letter, alphabet,
+        settle: Number(line.dataset.offset) + 700 + index * (hex ? 65 : 110),
+      }));
+    });
+
+    // Shuffle reveal times across both lines of each text.
+    for (const alphabet of new Set(letters.map(entry => entry.alphabet))) {
+      const group = letters.filter(entry => entry.alphabet === alphabet);
+      for (let index = group.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        const current = group[index];
+        const swap = group[other];
+        [current.settle, swap.settle] = [swap.settle, current.settle];
+      }
+    }
+
+    const start = performance.now();
+    let lastTick = -1;
+    function reveal(now: number) {
+      const elapsed = now - start;
+      const tick = Math.floor(elapsed / 100);
+      let pending = false;
+      for (const { letter, alphabet, settle } of letters) {
+        if (motion.matches || elapsed >= settle) {
+          delete letter.dataset.glyph;
+        } else {
+          pending = true;
+          if (tick !== lastTick) {
+            letter.dataset.glyph = alphabet[Math.floor(Math.random() * alphabet.length)];
+          }
+        }
+      }
+      lastTick = tick;
+      if (pending) requestAnimationFrame(reveal);
+    }
+    reveal(start);
+  }
+</script>

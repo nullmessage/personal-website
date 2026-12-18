@@ -3,6 +3,7 @@ import { flavors } from '@catppuccin/palette';
 import '@catppuccin/palette/css/catppuccin.css';
 import '../styles/global.css';
 import EmailButton from '../components/EmailButton.astro';
+import ScrambleText from '../components/ScrambleText.astro';
 import person from '../data/person.json';
 
 const personJsonLd = JSON.stringify(person).replace(/</g, '\\u003c');
@@ -16,7 +17,10 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
     <meta charset='UTF-8' />
     <link rel='icon' type='image/svg+xml' href='/img/favicon.svg' />
     <meta name='viewport' content='width=device-width, initial-scale=1' />
-    <meta name='description' content='Senior Product Designer with an interdisciplinary focus on human-computer interaction, complex digital systems, cybersecurity, technological resilience and human autonomy.' />
+    <meta
+      name='description'
+      content='Senior Product Designer with an interdisciplinary focus on human-computer interaction, complex digital systems, cybersecurity, technological resilience and human autonomy.'
+    />
     <meta name='color-scheme' content='light dark' />
     <meta
       name='theme-color'
@@ -33,19 +37,25 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
     <link rel='preconnect' href='https://fonts.googleapis.com' />
     <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
     <link
-      href='https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&family=Geist+Mono:wght@400&display=swap'
+      href='https://fonts.googleapis.com/css2?family=Geist:wght@600&family=Geist+Mono:wght@400;700&display=swap'
       rel='stylesheet'
     />
     <title>saving the world. by design.</title>
-    <script is:inline type='application/ld+json' set:html={personJsonLd}></script>
+    <script
+      is:inline
+      type='application/ld+json'
+      set:html={personJsonLd}
+    ></script>
     <script src='../scripts/theme.ts'></script>
   </head>
   <body>
     <main>
       <h1>
-        saving the world.
+        <ScrambleText text='saving the world.' />
         <br />
-        <span class='highlight'>by design.</span>
+        <span class='highlight'>
+          <ScrambleText text='by design.' offset={1540} />
+        </span>
       </h1>
       <div class='contact'>
         <div class='contact-button'>
@@ -62,9 +72,17 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
           aria-label='Download public PGP key'
         >
           <code>
-            {fingerprintGroups.slice(0, 5).join(' ')}
+            <ScrambleText
+              text={fingerprintGroups.slice(0, 5).join(' ')}
+              hex
+              offset={500}
+            />
             <br />
-            {fingerprintGroups.slice(5).join(' ')}
+            <ScrambleText
+              text={fingerprintGroups.slice(5).join(' ')}
+              hex
+              offset={1800}
+            />
           </code>
         </a>
       </div>
@@ -105,35 +123,5 @@ const fingerprintGroups = fingerprint.toUpperCase().match(/.{4}/g) ?? [];
 
   .contact-button {
     display: flex;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    h1,
-    .contact-button,
-    .fingerprint {
-      animation: text-reveal 2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
-
-    .contact-button {
-      animation-delay: 0.3s;
-    }
-
-    .fingerprint {
-      animation-delay: 0.6s;
-    }
-  }
-
-  @keyframes text-reveal {
-    from {
-      opacity: 0.12;
-      filter: blur(50px);
-      transform: perspective(1000px) translateZ(-180px);
-    }
-
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: perspective(1000px) translateZ(0);
-    }
   }
 </style>
